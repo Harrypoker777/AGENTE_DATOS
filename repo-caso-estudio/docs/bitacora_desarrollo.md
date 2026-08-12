@@ -102,4 +102,55 @@ Hallazgos detectados fuera de alcance y todavía sin atender.
 
 Orden cronológico ascendente. Se **agregan al final**; las entradas anteriores no se editan ni se borran.
 
-*(sin entradas: el proyecto no ha comenzado)*
+### 2026-08-12 — Publicación inicial del workspace | verificación
+
+**Alcance solicitado:** Publicar todo el workspace en GitHub como repositorio público con el nombre `AGENTE_DATOS`.
+**Estado resultante:** completada
+**Plan aplicado:** intervención directa sin etapa asociada; las etapas 0–10 permanecieron pendientes.
+
+**Archivos creados o modificados**
+
+| Ruta | Acción | Motivo |
+|---|---|---|
+| `docs/bitacora_desarrollo.md` | modificado | Registrar la publicación y su verificación |
+
+**Decisiones de diseño**
+
+- Se inicializó Git en la raíz exterior del workspace porque el usuario confirmó expresamente publicar también `AGENTE/`, `SKILLS/`, `CONTEXTO/` y `PLAN-DESARROLLO/`, además de `repo-caso-estudio/`.
+- El repositorio exterior quedó en la rama `main` y con visibilidad pública. `repo-caso-estudio/` conservó su función de raíz del entregable académico; ninguna etapa funcional se inició.
+
+**Criterios de aceptación**
+
+- [x] Los 53 archivos locales autorizados quedaron versionados.
+- [x] El repositorio remoto se creó como `Harrypoker777/AGENTE_DATOS` con visibilidad pública.
+- [x] La rama predeterminada remota quedó configurada como `main`.
+- [x] El commit inicial local y el remoto coincidieron exactamente.
+- [x] No se detectaron nombres de credenciales ni patrones evidentes de secretos antes de publicar.
+
+**Verificación ejecutada**
+
+```text
+$ gh repo view Harrypoker777/AGENTE_DATOS --json nameWithOwner,visibility,url,defaultBranchRef
+repository    : Harrypoker777/AGENTE_DATOS
+visibility    : PUBLIC
+url           : https://github.com/Harrypoker777/AGENTE_DATOS
+defaultBranch : main
+
+$ git rev-parse HEAD; git ls-remote origin refs/heads/main
+localCommit  : 1a2b8fc1c190ef2bc66cee7545fd1fcd2b321b4b
+remoteCommit : 1a2b8fc1c190ef2bc66cee7545fd1fcd2b321b4b
+commitsMatch : True
+
+$ git ls-files; gh api repos/Harrypoker777/AGENTE_DATOS/git/trees/main?recursive=1
+localFiles  : 53
+remoteFiles : 53
+filesMatch  : True
+```
+
+No se ejecutó `pytest`: el encargo fue de publicación y la etapa 0 todavía no ha creado el paquete ni su entorno de pruebas.
+
+**Punto de partida de la próxima sesión**
+
+- Se mantiene la etapa 0 — Scaffolding y entorno. Leer este encabezado y `PLAN-DESARROLLO/01-etapa-0-scaffolding.md`; no leer aún las etapas 1–10 ni el apéndice de cifras.
+- La publicación se reproduce con `git status --short --branch`, `git remote -v` y `gh repo view Harrypoker777/AGENTE_DATOS` desde la raíz exterior del workspace.
+- Trampa conocida: el repositorio Git publicado abarca el workspace completo, mientras que el entregable académico sigue teniendo como raíz interna `repo-caso-estudio/`.
