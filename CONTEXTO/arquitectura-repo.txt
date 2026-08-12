@@ -1,0 +1,24 @@
+proyecto-or/
+├── src/
+│   └── proyecto_or/
+│       ├── __init__.py
+│       ├── models/          # definición de modelos PuLP (uno por problema)
+│       │   ├── __init__.py
+│       │   ├── production_planning.py
+│       │   └── facility_location.py
+│       ├── data/             # carga y limpieza de datos (pandas)
+│       │   └── loaders.py
+│       ├── constraints/      # funciones que agregan restricciones reutilizables
+│       ├── solvers/          # configuración de solvers (CBC, GLPK, Gurobi...)
+│       └── viz/              # visualización de resultados
+├── tests/                # pytest: valida que el modelo resuelva correctamente
+├── notebooks/             # exploración y prototipos (no código de producción)
+├── data/
+│   ├── raw/
+│   └── processed/
+├── docs/
+├── .github/workflows/     # CI (tests automáticos)
+├── pyproject.toml         # o requirements.txt si es más simple
+├── .gitignore
+├── LICENSE
+└── README.md

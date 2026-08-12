@@ -1,0 +1,561 @@
+===============================================================================
+  COMO USAR ESTE PERFIL DE AGENTE
+  Arquitecto orquestador para proyectos de datos
+===============================================================================
+
+Este perfil convierte a un asistente de codigo en un arquitecto metodico: lee el
+material que tu dejas en el repositorio, redacta el plan de desarrollo, construye
+SOLO el alcance que le pides, verifica lo que construye y deja registro de cada
+cambio.
+
+No esta atado a ningun proyecto. Sirve igual para optimizacion, inferencia
+bayesiana, series de tiempo, machine learning o procesamiento de datos. El agente
+descubre de que trata tu proyecto leyendo lo que le dejes.
+
+Lo que si esta fijado es el stack: PYTHON, y sistemas de analisis de datos que
+corren en UNA SOLA MAQUINA LOCAL. Sin nube, sin clusteres, sin servicios
+gestionados. Un proyecto en otro lenguaje, o que exija computo distribuido, queda
+fuera del perfil: el agente te lo dira en vez de forzar la plantilla.
+
+Funciona con Claude Code, Codex, OpenCode, Antigravity, Gemini CLI, Cursor y
+cualquier otra herramienta que soporte el estandar AGENTS.md.
+
+
+-------------------------------------------------------------------------------
+1. QUE ARCHIVOS COMPONEN EL PERFIL
+-------------------------------------------------------------------------------
+
+  AGENTS.md                        El perfil. Es el unico archivo que las
+                                   herramientas cargan en cada sesion.
+
+  CLAUDE.md                        Una linea: "@AGENTS.md". Claude Code no lee
+                                   AGENTS.md por si solo; esta linea lo importa.
+
+  .gemini/settings.json            Le dice a Gemini CLI que lea AGENTS.md.
+
+  AGENTE/
+    00-protocolo-orquestacion.md   Como interpreta un encargo y lo ejecuta.
+    01-perfil-ingenieria.md        Criterios de ingenieria de software, de datos
+                                   y de ciencia de datos.
+    02-bitacora.md                 Formato del registro de trabajo.
+    03-arquitectura-base.md        Como leer y adaptar arquitectura-repo.txt.
+    04-relevo-de-sesion.md         Como abrir leyendo lo minimo y cerrar dejando
+                                   preparada la sesion siguiente.
+    plantilla-bitacora.md          Esqueleto que el agente copia al empezar.
+    validar_configuracion.py       Valida la ESTRUCTURA del perfil.
+    evaluar_perfil.py              Evalua su COMPORTAMIENTO: cuanto contexto
+                                   cuesta, si dos skills se confunden, si una
+                                   regla contradice a otra.
+    test_validador.py              Prueba que el validador detecta defectos.
+    test_evaluador.py              Prueba que el evaluador detecta defectos.
+    test_portabilidad.py           Prueba que el perfil sirve en otro proyecto.
+
+  SKILLS/                          Las capacidades que el agente invoca.
+    00-MAPA.md                     El indice: que hace cada skill, cuando se
+                                   activa y como se agrega una nueva.
+    metodologias.md                Como trabajar segun el tipo de analisis:
+                                   ciencia de datos, analisis descriptivo con
+                                   narrativa, u optimizacion. CEDE ante lo que
+                                   tu pidas y ante lo que diga el plan.
+    especificaciones.md            Leer CONTEXTO/ y redactar el plan de
+                                   desarrollo por etapas.
+    estilo-codigo.md               Orientacion a objetos, nombres de variables,
+                                   tablas y columnas, Python idiomatico al dia,
+                                   herramientas y notebooks limpios.
+    reportes.md                    Compilar el informe en PDF o Word con cadena
+                                   LaTeX, e instalarla si falta.
+    matematica.md                  Formulas, derivaciones y demostraciones con
+                                   notacion correcta.
+    graficos.md                    Decidir figura / tabla / ambas, y componer
+                                   cada una con sobriedad academica.
+    calidad-datos.md               Pruebas sobre los datos, cargas idempotentes,
+                                   husos horarios, uniones que duplican filas.
+    evaluacion-modelos.md          Fuga de informacion, particiones, linea base
+                                   y metrica acorde a la decision.
+    trading-algoritmico.md         SOLO en contexto de mercados financieros:
+                                   extraccion de APIs gratuitas con sobre JSON
+                                   validado, y tres carteras candidatas por
+                                   metodo distinto. Dormida el resto del tiempo.
+    referencias/
+      carteras-base.md             Universo de diez instrumentos y los pesos de
+                                   partida de las tres carteras.
+    scripts/
+      verificar_dependencias.py    Preflight: comprueba que existe lo que hace
+                                   falta antes de arrancar, y lo instala si lo
+                                   autorizas.
+      carteras_base.py             Calcula los pesos de carteras-base.md desde
+                                   los supuestos declarados.
+
+  .claude/skills/                  Cableado para que Claude Code ofrezca cada
+    especificaciones/SKILL.md      skill como comando. Cada SKILL.md son diez
+    metodologias/SKILL.md          lineas que apuntan a su protocolo en SKILLS/;
+    estilo-codigo/SKILL.md         el contenido real no se duplica aqui.
+    reportes/SKILL.md
+    matematica/SKILL.md
+    graficos/SKILL.md
+    calidad-datos/SKILL.md
+    evaluacion-modelos/SKILL.md
+    trading-algoritmico/SKILL.md
+
+La diferencia entre las dos carpetas de protocolo:
+
+    AGENTE/   COMO trabaja el agente. Rige siempre, se lea o no.
+    SKILLS/   QUE SABE HACER. Capacidades que se activan segun la tarea.
+
+Ninguna de las dos se carga en cada sesion: el agente las abre cuando las
+necesita. Eso mantiene liviano el contexto.
+
+El contenido real de una skill vive en SKILLS/ y en ningun otro sitio. En Claude
+Code se invocan escribiendo /especificaciones, /reportes, /calidad-datos y demas.
+En las otras herramientas no hay comando, pero AGENTS.md ya apunta al mapa, asi
+que basta pedirlo en palabras y el efecto es el mismo.
+
+Las skills se agrupan en el mapa por el momento en que sirven: enfocar,
+planificar, construir, verificar y entregar. Hay ademas un grupo POR DOMINIO,
+para capacidades que permanecen dormidas salvo que el contexto sea el suyo — hoy
+solo trading-algoritmico, que no se activa en un proyecto de logistica por mucho
+que alguien mencione la palabra "volatilidad".
+
+
+-------------------------------------------------------------------------------
+2. QUE DEBE EXISTIR EN TU PROYECTO
+-------------------------------------------------------------------------------
+
+El perfil da por hecho tres cosas. Si falta alguna, el agente no puede trabajar.
+
+  CONTEXTO/
+      Aqui dejas TU las especificaciones: el enunciado, el PDF del caso, los
+      requisitos, las notas del cliente. El agente solo lee esta carpeta, nunca
+      la modifica.
+
+  CONTEXTO/arquitectura-repo.txt
+      La estructura de carpetas que quieres para el repositorio entregable.
+      El agente la trata como ley. Si no tienes una, copia la de este proyecto:
+      sirve como base para cualquier proyecto de datos.
+
+  PLAN-DESARROLLO/
+      El plan de trabajo dividido en etapas, un archivo por etapa. LA ESCRIBE EL
+      AGENTE a partir de lo que dejaste en CONTEXTO/ (seccion 4). Tu solo creas
+      la carpeta vacia. Si ya tienes un plan propio, dejalo ahi y el agente lo
+      respeta: conviene que el archivo de menor numero sea un indice que liste
+      las etapas y sus dependencias.
+
+      Una vez escrito, el plan es de SOLO LECTURA para el agente. Esa es la
+      salvaguarda que impide que reescriba el criterio de aceptacion para que su
+      codigo pase.
+
+Y una cuarta que crea el agente solo:
+
+  REPOSITORIO-PROYECTO-<NOMBRE_PROYECTO>/
+      TODO el arbol del proyecto: src/, tests/, data/, docs/, reportes/. El
+      agente lo crea con ese nombre y ahi dentro construye todo. Asi, quien abre
+      la carpeta por primera vez distingue de un vistazo que es el producto y
+      que es material de trabajo.
+
+      Si tu especificacion exige otro nombre, el agente lo respeta pero deja
+      declarada la desviacion en la bitacora. El validador lo comprueba.
+
+  REPOSITORIO-PROYECTO-.../docs/bitacora_desarrollo.md
+      El estado del proyecto. NO LO BORRES: es la memoria entre sesiones.
+
+
+-------------------------------------------------------------------------------
+3. INSTALACION EN UN PROYECTO NUEVO
+-------------------------------------------------------------------------------
+
+Paso 1. Copia a la raiz de tu proyecto:
+
+           AGENTS.md
+           CLAUDE.md
+           .gemini/
+           .claude/            (cableado de las skills en Claude Code)
+           AGENTE/
+           SKILLS/
+           Guia-uso-agente/    (esta guia, para quien venga despues)
+
+Paso 2. Crea CONTEXTO/ y mete ahi tu material: el enunciado, el PDF del caso,
+        los requisitos. Incluye tambien arquitectura-repo.txt.
+
+Paso 3. Crea PLAN-DESARROLLO/ vacia. La llena el agente en la seccion 4.
+
+Paso 4. Comprueba que quedo bien cableado:
+
+           python AGENTE/validar_configuracion.py
+
+        En la primera corrida fallara "estructura de la bitacora", porque la
+        bitacora todavia no existe. Es normal: la crea el agente en el paso 5.
+
+Paso 5. Abre tu herramienta y pidele el plan (seccion 4). Si ya traes tu propio
+        plan escrito, escribe en su lugar:
+
+           "Descubre el proyecto"
+
+        El agente leera CONTEXTO/ y PLAN-DESARROLLO/, creara la bitacora y te
+        presentara un resumen: de que trata el proyecto, que metodos exige, cual
+        es la meta de exito y que reglas criticas encontro en el plan.
+
+        LEE ESE RESUMEN CON ATENCION. Si el agente entendio mal el proyecto,
+        corrigelo ahi mismo: todo lo que construya despues parte de ahi.
+
+
+-------------------------------------------------------------------------------
+4. GENERAR EL PLAN DE DESARROLLO
+-------------------------------------------------------------------------------
+
+Con el material ya en CONTEXTO/, pidele al agente que escriba las
+especificaciones. En Claude Code:
+
+    /especificaciones
+
+En cualquier otra herramienta, con palabras:
+
+    "Lee CONTEXTO/ y proponme el plan de desarrollo"
+
+Que hace el agente, en este orden:
+
+  1. Lee TODO el material y extrae: el problema, que es dato y que es decision,
+     los metodos exigidos, los entregables literales, la meta de exito y las
+     cifras de control.
+
+  2. Reproduce por su cuenta esas cifras ANTES de escribir el plan. Es la fase
+     que mas defectos evita: si el enunciado trae un numero mal, se detecta aqui
+     y no tres etapas mas tarde.
+
+  3. Investiga como se resuelve hoy ese tipo de sistema y elige entre lo que
+     corre en una sola maquina local. Declara el enfoque adoptado y la
+     alternativa que descarto.
+
+  4. Corta el trabajo en etapas. Una etapa = una sesion = un archivo que se lee
+     completo, con un techo de unas 250 lineas. Ese corte es lo que evita que el
+     agente se quede sin ventana de contexto a mitad de una tarea.
+
+  5. TE PRESENTA EL MAPA DE ETAPAS Y LAS PREGUNTAS ABIERTAS. Aqui se detiene.
+
+  6. Con tu aprobacion escribe PLAN-DESARROLLO/: un indice, un archivo por
+     etapa y un apendice con las cifras verificadas. Despues crea la bitacora.
+
+EL PASO 5 ES EL IMPORTANTE. Corregir el corte de etapas ahi cuesta un minuto;
+corregirlo con seis etapas ya construidas cuesta el proyecto. Revisa sobre todo
+que ninguna actividad obligatoria de tu enunciado se haya quedado fuera de la
+tabla de trazabilidad.
+
+Las preguntas abiertas son lo que tu material no dice. El agente NO las rellena
+con suposiciones: te las pregunta. Contestalas antes de aprobar.
+
+Cada archivo de etapa que produce lleva esta estructura:
+
+    Objetivo                estado en que queda el repositorio al terminar
+    Depende de / habilita   las etapas vecinas
+    Por que no es opcional  que se rompe aguas abajo si se salta
+    Tareas                  una por artefacto, con firma exacta y unidades
+    Criterios de aceptacion casillas con un comando y su salida esperada
+    Errores frecuentes      tabla de los fallos que NO lanzan excepcion
+
+Si ya tienes tu propio plan escrito a mano no necesitas nada de esto: dejalo en
+PLAN-DESARROLLO/ y pide "Descubre el proyecto".
+
+
+-------------------------------------------------------------------------------
+5. CONFIGURACION POR HERRAMIENTA
+-------------------------------------------------------------------------------
+
+  Claude Code
+      Ya funciona. CLAUDE.md importa AGENTS.md al iniciar la sesion.
+      Para confirmarlo, escribe /context y busca CLAUDE.md bajo "Memory files".
+      Es la unica herramienta con las nueve skills invocables como comando. En
+      las demas se piden en palabras y el efecto es el mismo, porque AGENTS.md
+      apunta al mapa y de ahi a cada protocolo.
+
+  Codex
+      Ya funciona. Lee AGENTS.md de forma nativa.
+
+  OpenCode
+      Ya funciona. Lee AGENTS.md de forma nativa. Si existen AGENTS.md y
+      CLAUDE.md, usa AGENTS.md; no hay conflicto.
+
+  Antigravity
+      Ya funciona desde la version 1.20.3. Lee AGENTS.md de forma nativa.
+
+      IMPORTANTE: no crees un archivo GEMINI.md. En Antigravity GEMINI.md tiene
+      PRECEDENCIA sobre AGENTS.md, asi que un archivo corto ahi anularia el
+      perfil completo. El validador falla a proposito si detecta GEMINI.md.
+
+  Gemini CLI
+      Funciona por .gemini/settings.json, que ya viene incluido.
+
+  Cursor, GitHub Copilot, Zed, Aider y otros
+      Leen AGENTS.md por el estandar. No hace falta nada mas.
+
+
+-------------------------------------------------------------------------------
+6. COMO PEDIRLE LAS COSAS
+-------------------------------------------------------------------------------
+
+El agente construye EXACTAMENTE lo que le pides. Ni una etapa mas. Eso es una
+funcion, no una limitacion: evita que el proyecto se desborde y que aparezca
+codigo que nadie reviso.
+
+Peticiones que funcionan bien:
+
+    "lee CONTEXTO/ y proponme el plan de desarrollo"   (o /especificaciones)
+    "construye la etapa 1"
+    "hazme el modulo de carga de datos"
+    "la prueba de convergencia falla, diagnostica"
+    "verifica que la etapa 3 reproduce las cifras del plan"
+    "armame el notebook de analisis de la etapa 4"
+    "generame el reporte final en PDF"                 (o /reportes)
+    "agrega la demostracion de esa proposicion"        (o /matematica)
+    "grafica la distribucion de los resultados"        (o /graficos)
+    "revisa la carga de datos"                         (o /calidad-datos)
+    "evalua el modelo de la etapa 5"                   (o /evaluacion-modelos)
+    "como conviene abordar este analisis"              (o /metodologias)
+    "extrae el historico de precios de estos activos"  (o /trading-algoritmico)
+    "explicame por que el plan separa esas dos capas"
+
+Sobre las metodologias: el agente trae guiones de trabajo para ciencia de datos,
+analisis descriptivo con narrativa y optimizacion. NO son reglas fijas. Si tu
+pides un metodo, manda el tuyo; si el plan prescribe uno, manda el del plan;
+solo cuando ninguno de los dos dice nada aplica el suyo, y te dice en una linea
+cual adopto para que puedas corregirlo. Si el contexto no deja claro que tipo de
+analisis es, te lo pregunta en vez de elegir por su cuenta.
+
+Antes de empezar te dira, en cuatro lineas: que etapa, que archivos va a tocar,
+que va a verificar y QUE DEJA FUERA. Si esa ultima linea no coincide con lo que
+esperabas, corrigelo antes de que empiece.
+
+Cuando tu peticion admita dos lecturas, distingue: si las dos producen el mismo
+resultado, elige la mas estrecha y te lo dice en una linea. Si producen
+artefactos distintos, cifras distintas o tocan archivos distintos, SE DETIENE Y
+TE PREGUNTA, con las dos opciones y lo que cambia entre ellas. No te interroga
+por trivialidades, pero tampoco construye a ciegas sobre una suposicion.
+
+Que hacer cuando el agente se detiene:
+
+  - "La etapa 3 depende de la 2, que figura como parcial..."
+        Te dara dos opciones. Elige una. No lo empujes a construir sobre algo
+        sin cerrar: es precisamente lo que evita errores en cascada.
+
+  - "Esto contradice la especificacion en la seccion X..."
+        Si tienes razon tu, dilo y lo hara igual, dejandolo registrado como
+        desviacion deliberada.
+
+  - "Encontre esto fuera del alcance..."
+        No lo va a arreglar por su cuenta. Si quieres que lo arregle, pideselo
+        como encargo aparte.
+
+Si le pides varias etapas de golpe, las hara en secuencia, cerrando y
+registrando cada una antes de abrir la siguiente.
+
+
+-------------------------------------------------------------------------------
+7. LA BITACORA
+-------------------------------------------------------------------------------
+
+Despues de cada trabajo, el agente escribe en la bitacora del entregable,
+REPOSITORIO-PROYECTO-<NOMBRE>/docs/bitacora_desarrollo.md. Tambien cuando el
+trabajo falla, cuando queda a medias o cuando solo respondio una consulta.
+
+El archivo tiene dos partes:
+
+  Encabezado, que se actualiza en el sitio:
+      - Identidad del proyecto (que es, que metodos, que meta de exito)
+      - Estado por etapa (pendiente / en curso / parcial / bloqueada / completada)
+      - Reglas criticas del proyecto
+      - Discrepancias abiertas
+      - Deuda tecnica acumulada
+
+  Entradas, que se agregan al final y nunca se editan. Si una entrada resulto
+  equivocada, se corrige con una entrada nueva que lo dice.
+
+La seccion "Reglas criticas del proyecto" es la mas valiosa. El agente la llena
+en el descubrimiento con los errores que tu plan advierte y que NO producen una
+excepcion: los que devuelven un numero plausible y equivocado. Esas reglas las
+lee en cada sesion aunque no abra el archivo de etapa que las origino.
+
+Cuando vuelvas despues de unos dias, lee el encabezado: te dice en treinta
+segundos donde quedo todo.
+
+El agente NO lee la bitacora entera al arrancar: lee el encabezado completo y
+solo las dos o tres ultimas entradas. Retrocede mas atras unicamente para
+diagnosticar algo concreto. Y cuando el archivo pasa de unas 400 lineas u ocho
+entradas, mueve las mas antiguas a docs/bitacora-archivo-N.md dejando una linea
+que dice donde quedaron. Asi el arranque de sesion no se encarece con el tiempo.
+
+EL BLOQUE MAS UTIL ES "Punto de partida de la proxima sesion". Lo escribe el
+agente al cerrar y dice, para la sesion siguiente: que etapa toca, que leer y en
+que orden, QUE NO HACE FALTA LEER, con que comandos se reproduce el estado
+actual, y con que trampa se perdio tiempo la ultima vez.
+
+Ese bloque es lo que hace practico el flujo de una ventana por etapa: abres una
+sesion nueva y limpia, le dices "construye la etapa 3", y el agente lee ese
+bloque en vez de recorrer el proyecto entero para orientarse.
+
+Si el contexto se le agota a mitad de una etapa, no sigue a ver si alcanza:
+cierra en un estado que se pueda retomar, deja la etapa en "parcial" con las
+tareas hechas y pendientes, y te lo dice en la primera linea de la respuesta.
+
+
+-------------------------------------------------------------------------------
+8. ADAPTAR LA ARQUITECTURA A TU TIPO DE PROYECTO
+-------------------------------------------------------------------------------
+
+arquitectura-repo.txt es la ley de base, pero los nombres se adaptan. Lo que no
+se negocia es la separacion de responsabilidades:
+
+    Funcion                Optimizacion   Bayesiano    ML           Pipeline
+    ---------------------  -------------  -----------  -----------  --------------
+    Carga y validacion     data/          data/        data/        data/
+    Definicion del modelo  models/        models/      models/      transforms/
+    Reglas reutilizables   constraints/   priors/      features/    validations/
+    Motor de computo       solvers/       inference/   training/    orchestration/
+    Visualizacion          viz/           viz/         viz/         viz/
+
+Ocho cosas se mantienen siempre. La primera es que TODO el arbol vive dentro de
+una sola carpeta llamada REPOSITORIO-PROYECTO-<NOMBRE_PROYECTO>, para que quien
+abra el workspace distinga de un vistazo el producto del material de trabajo.
+Las otras siete: paquete instalable bajo src/, carga de datos separada de la
+definicion del modelo, motor de computo configurado en un solo lugar, reglas
+reutilizables con su propio espacio, visualizacion fuera de la logica, data/raw/
+inmutable frente a data/processed/ regenerable, y notebooks que importan del
+paquete pero nunca al reves.
+
+El detalle esta en AGENTE/03-arquitectura-base.md.
+
+Si tu especificacion exige otra estructura, el agente la sigue: la especificacion
+gana sobre la plantilla. Pero te lo dira y lo dejara registrado.
+
+Lo que NO se adapta es el stack: Python, paquete instalable, pruebas ejecutables
+y todo corriendo en una sola maquina. Otro lenguaje o computo distribuido queda
+fuera del perfil, y el agente te lo dice en vez de improvisar.
+
+Y hay una carpeta que existe siempre: notebooks/. Ahi va el analisis de datos,
+importando del paquete instalado. La logica nunca vive en un notebook; si una
+celda hace falta dos veces, migra a src/ en ese momento. El estilo obligatorio
+de los notebooks y del codigo esta en SKILLS/estilo-codigo.md: orientacion a
+objetos, nombres que describen lo que contienen, y notebooks que se reproducen
+enteros con Restart & Run All.
+
+
+-------------------------------------------------------------------------------
+9. SI EDITAS EL PERFIL
+-------------------------------------------------------------------------------
+
+Corre las cinco comprobaciones despues de cualquier cambio:
+
+    python AGENTE/validar_configuracion.py    estructura: cableado y rutas
+    python AGENTE/evaluar_perfil.py           comportamiento: contexto y coherencia
+    python AGENTE/test_validador.py           prueba que el validador sirve
+    python AGENTE/test_evaluador.py           prueba que el evaluador sirve
+    python AGENTE/test_portabilidad.py        prueba que sigue siendo reutilizable
+
+No necesitan instalar nada: solo Python 3.
+
+Las dos primeras miden cosas distintas y las dos hacen falta. El validador
+comprueba que el perfil esta bien CABLEADO —los archivos existen, las rutas
+resuelven, nada quedo huerfano—. Eso no dice nada sobre si el perfil consigue
+que el modelo se comporte distinto. El evaluador mide lo segundo: cuanto
+contexto cuesta el perfil en cada sesion, si dos skills se describen tan
+parecido que el modelo no puede elegir entre ellas, si una regla contradice a
+otra, y si el vocabulario de las dos disciplinas sigue cubierto.
+
+Para AGREGAR UNA SKILL nueva, el procedimiento esta al final de SKILLS/00-MAPA.md:
+el protocolo en SKILLS/, el puntero en .claude/skills/, la fila en el mapa y la
+mencion en esta guia. El validador comprueba los cuatro: una skill que no aparece
+en el mapa queda huerfana y no la abre nadie.
+
+La regla mas importante al editar: NO METAS EN AGENTS.md NADA ESPECIFICO DE TU
+PROYECTO. Ni nombres de etapas, ni cifras, ni jerga del dominio. Todo eso va en
+la bitacora, donde el agente lo pone solo. El validador lo comprueba y falla si
+detecta que el perfil se cableo a un proyecto concreto: es lo que mantiene el
+modelo reutilizable.
+
+Otras dos reglas que el validador impone:
+
+  - AGENTS.md por debajo de 150 lineas. Se inyecta en cada sesion; cada linea
+    de mas diluye las que importan.
+
+  - Nada de meta-comentario. Frases como "este archivo es la fuente de verdad"
+    describen el archivo en vez de instruir al agente, y gastan contexto sin
+    cambiar ninguna decision. Si necesitas dejar notas para otros humanos,
+    escribelas dentro de un comentario HTML: <!-- nota -->. Claude Code los
+    elimina antes de cargar el archivo, asi que no cuestan nada.
+
+
+-------------------------------------------------------------------------------
+10. PROBLEMAS FRECUENTES
+-------------------------------------------------------------------------------
+
+  El agente ignora el perfil
+      Comprueba que la herramienta cargo el archivo. En Claude Code: /context,
+      y busca CLAUDE.md bajo "Memory files". Verifica tambien que la primera
+      linea de CLAUDE.md sea exactamente @AGENTS.md, sin comillas invertidas:
+      entre comillas invertidas el import no se expande.
+
+  El agente construye mas de lo que le pediste
+      Revisa que no le hayas dado una instruccion amplia ("avanza con el
+      proyecto"). Se especifico: nombra la etapa.
+
+  El agente inventa de que trata el proyecto
+      Falta contenido en CONTEXTO/ o en PLAN-DESARROLLO/, o la bitacora no
+      tiene la seccion de identidad. Pidele que rehaga el descubrimiento.
+
+  El agente dice que una prueba pasa y no pasa
+      Pidele la salida real del comando. El perfil le prohibe afirmar que algo
+      pasa sin haberlo ejecutado; si lo hizo, senalaselo y lo corregira.
+
+  Las cifras no cuadran con el plan
+      Que NO haga: ampliar la tolerancia, redondear o cambiar la cifra esperada.
+      Que SI hace: investigar, y si no lo resuelve, registrarlo como discrepancia
+      abierta. Si lo ves ajustando numeros para que pase una prueba, detenlo.
+
+  El plan que propuso no me convence
+      Corrigelo ANTES de aprobar el mapa de etapas. Una vez aprobado,
+      PLAN-DESARROLLO/ pasa a ser de solo lectura para el agente; si de verdad
+      hay que cambiarlo, pidele explicitamente que vuelva al modo especificacion.
+      Nunca dejes que edite el plan mientras construye una etapa: seria
+      reescribir el examen mientras lo responde.
+
+  Escribio funciones sueltas donde esperabas clases
+      Recuerdale /estilo-codigo. La orientacion a objetos es el estilo por
+      defecto; solo una transformacion sin estado, sin variantes y sin
+      dependencias se escribe como funcion suelta.
+
+  Falta una dependencia (LaTeX, pandoc, matplotlib...)
+      Existe un proceso para eso, y el agente lo corre ANTES de empezar:
+
+          python SKILLS/scripts/verificar_dependencias.py --listar
+          python SKILLS/scripts/verificar_dependencias.py reporte-pdf
+
+      Si todo esta, arranca. Si falta algo, sale con codigo 1 y te dice que
+      falta, para que sirve y con que comando se instala en tu sistema. Con
+      --instalar los ejecuta, pero eso solo lo hace si tu lo autorizas: no
+      instala nada por su cuenta ni cambia el PDF por un HTML en silencio.
+
+      Despues de instalar comprueba que la pieza ya se detecta. En Windows eso
+      importa: el instalador cambia el PATH pero la terminal abierta conserva el
+      viejo, asi que un programa recien instalado sigue "sin existir" hasta que
+      reinicias la terminal. El script te lo dice en vez de dejarte adivinando.
+
+  Las cifras del reporte no coinciden con las del ultimo calculo
+      Alguien las transcribio a mano. El reporte debe leer las cifras que genera
+      el paquete: borra la carpeta de salida, reconstruye, y el documento tiene
+      que volver identico. Si no vuelve identico, hay texto escrito a mano.
+
+  El notebook no se puede reejecutar de arriba abajo
+      No es entregable asi. Pidele que lo deje reproducible con Restart & Run
+      All: es la prueba de que el analisis no depende del orden en que lo fue
+      escribiendo.
+
+  Quiero que trabaje sin registrar en la bitacora
+      No es configurable a proposito. La bitacora es lo que permite que la
+      siguiente sesion sepa donde quedo el proyecto.
+
+  Le pedi carteras y me dio tres en vez de una recomendacion
+      Es deliberado. Las construye por METODO distinto —paridad de riesgo,
+      presupuesto de riesgo por clase, y momento con control de volatilidad— y
+      las reporta juntas con su dispersion. Presentar la de mejor rendimiento
+      como "la recomendada" seria el sesgo de seleccion que construir por metodo
+      pretende evitar. Los pesos de partida estan en
+      SKILLS/referencias/carteras-base.md y los calcula
+      SKILLS/scripts/carteras_base.py desde supuestos declarados: son un punto
+      de partida que hay que reestimar, no una recomendacion de inversion.
